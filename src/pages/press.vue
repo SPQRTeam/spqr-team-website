@@ -17,6 +17,7 @@
           controls
           controlsList="nodownload"
           preload="metadata"
+          :poster="selectedVideo.thumb"
           :src="selectedVideo.path"
           @loadedmetadata="handleVideoLoad"
         >
@@ -52,6 +53,16 @@
             :class="{ active: selectedVideo && selectedVideo.path === video.path }"
             @click="selectVideo(video)"
           >
+            <img
+              :alt="`${video.source} preview`"
+              class="video-list-thumb"
+              decoding="async"
+              height="56"
+              loading="lazy"
+              :src="video.thumb"
+              width="100"
+              @error="handleImageError"
+            >
             <div class="video-list-item-content">
               <div class="video-list-source">{{ video.source }}</div>
               <div class="video-list-date">{{ video.date }}</div>
@@ -87,7 +98,9 @@
                   <img
                     :alt="`${article.source} preview`"
                     class="press-preview-img"
-                    :src="`https://api.microlink.io/?url=${encodeURIComponent(article.link)}&screenshot=true&meta=false&embed=screenshot.url`"
+                    decoding="async"
+                    loading="lazy"
+                    :src="article.preview"
                     @error="handleImageError"
                   >
                 </div>
@@ -151,6 +164,7 @@
         minute: video.minute || 0,
         second: video.second || 0,
         path: `${import.meta.env.BASE_URL}assets/press/${video.name}.mp4`,
+        thumb: `${import.meta.env.BASE_URL}assets/press/thumbs/${video.name}.jpg`,
       }))
 
       // Sort by date (newest first)
@@ -247,6 +261,10 @@
           source: article.source,
           link: article.link,
           year: year,
+          // Local lightweight thumbnail; fall back to a live screenshot when missing
+          preview: article.image
+            ? `${import.meta.env.BASE_URL}assets/press/${article.image}`
+            : `https://api.microlink.io/?url=${encodeURIComponent(article.link)}&screenshot=true&meta=false&embed=screenshot.url`,
         }
       })
 
@@ -522,6 +540,16 @@
     background: linear-gradient(135deg, rgba(130, 36, 51, 0.1) 0%, rgba(130, 36, 51, 0.05) 100%);
     border-left-color: #822433;
     border-left-width: 4px;
+}
+
+.video-list-thumb {
+    width: 100px;
+    height: 56px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #d9dbde;
+    margin-right: 0.75rem;
 }
 
 .video-list-item-content {
