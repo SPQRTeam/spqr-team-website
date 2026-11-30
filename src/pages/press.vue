@@ -90,10 +90,18 @@
         </button>
       </div>
     </div>
+    <a
+      aria-label="Scroll to articles"
+      class="tv-scroll"
+      href="#news"
+      @click.prevent="scrollToNews"
+    >
+      <v-icon size="40">mdi-chevron-down</v-icon>
+    </a>
   </section>
 
   <!-- News -->
-  <section class="news">
+  <section id="news" class="news">
     <div class="news-inner">
       <div v-for="group in yearGroups" :key="group.year" class="year-section">
         <div class="year-head">
@@ -273,6 +281,10 @@
     }
   }
 
+  function scrollToNews () {
+    document.querySelector('#news')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   function goFullscreen () {
     const el = videoPlayer.value
     if (el && el.requestFullscreen) {
@@ -357,9 +369,35 @@
 <style scoped>
 /* ---------- TV stage ---------- */
 .tv-stage {
+    position: relative;
     background: #161a24;
     color: #fff;
-    padding: 72px 32px 64px;
+    padding: 48px 32px 88px;
+}
+
+/* Same bouncing chevron as the home hero: hints there is more below */
+.tv-scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    margin-left: -20px;
+    color: #fff;
+    opacity: 0.8;
+    text-decoration: none;
+    animation: tv-bounce 2.4s ease-in-out infinite;
+}
+
+.tv-scroll:hover {
+    opacity: 1;
+}
+
+@keyframes tv-bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tv-scroll { animation: none; }
 }
 
 .tv-inner {
@@ -367,7 +405,7 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    gap: 28px;
 }
 
 .tv-head {
@@ -478,7 +516,7 @@
     text-transform: uppercase;
     color: #aab0bc;
     font-weight: 600;
-    margin-bottom: -26px;
+    margin-bottom: -14px;
 }
 
 .tv-strip {
@@ -736,7 +774,7 @@
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
     .tv-stage {
-        padding: 48px 20px 48px;
+        padding: 48px 20px 88px;
     }
 
     .tv-title {
