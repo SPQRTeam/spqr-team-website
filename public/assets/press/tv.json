@@ -1,5 +1,21 @@
 [
   {
+    "date": "25/10/2026",
+    "event": "Maker Faire Rome",
+    "source": "Futuro24",
+    "name": "FUTURO24_25-10-2026",
+    "minute": 0,
+    "second": 0
+  },
+  {
+    "date": "25/10/2026",
+    "event": "Maker Faire Rome",
+    "source": "TG1",
+    "name": "TG1_25-10-2026",
+    "minute": 0,
+    "second": 0
+  },
+  {
     "date": "18/10/2025",
     "event": "Maker Faire Rome",
     "source": "Rai News",
