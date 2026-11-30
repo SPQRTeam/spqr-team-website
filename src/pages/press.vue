@@ -1,35 +1,45 @@
 <template>
-  <div class="page-header">
-    <h1 class="page-title">Press</h1>
-    <p class="page-subtitle">What they say about us</p>
-    <div class="roman-divider" />
-  </div>
+  <!-- TV stage -->
+  <section v-if="tvVideos.length > 0 && selectedVideo" class="tv-stage video-section">
+    <div class="tv-inner">
+      <header class="tv-head">
+        <div>
+          <div class="tv-eyebrow">Press</div>
+          <h1 class="tv-title">In televisione</h1>
+        </div>
+        <div class="tv-count">{{ tvVideos.length }} servizi · {{ tvRange }}</div>
+      </header>
 
-  <!-- Video Player Section -->
-  <v-container v-if="tvVideos.length > 0 && selectedVideo" class="video-section">
-    <h2 class="section-title">TV Appearances</h2>
-    <div class="video-player-container">
-      <div class="video-main">
-        <video
-          :key="selectedVideo.path"
-          ref="videoPlayer"
-          class="video-player"
-          controls
-          controlsList="nodownload"
-          preload="metadata"
-          :poster="selectedVideo.thumb"
-          :src="selectedVideo.path"
-          @loadedmetadata="handleVideoLoad"
-        >
-          Your browser does not support the video tag.
-        </video>
-        <div class="video-info">
-          <div class="video-info-header">
-            <div>
-              <h3 class="video-title">{{ selectedVideo.source }} - {{ selectedVideo.event }}</h3>
-              <p class="video-date">{{ selectedVideo.date }}</p>
-              <!-- <p class="video-event">{{ selectedVideo.event }}</p> -->
-            </div>
+      <div class="tv-main">
+        <div class="tv-player">
+          <video
+            :key="selectedVideo.path"
+            ref="videoPlayer"
+            class="tv-video"
+            controls
+            controlsList="nodownload"
+            :poster="selectedVideo.poster"
+            preload="metadata"
+            :src="selectedVideo.path"
+            @loadedmetadata="handleVideoLoad"
+          >
+            Your browser does not support the video tag.
+          </video>
+        </div>
+
+        <div class="tv-info">
+          <span class="tv-badge">In riproduzione</span>
+          <h2 class="tv-name">{{ selectedVideo.source }}</h2>
+          <div class="tv-meta">
+            <span>{{ selectedVideo.date }}</span>
+            <span aria-hidden="true">·</span>
+            <span>{{ selectedVideo.event }}</span>
+            <template v-if="videoDuration">
+              <span aria-hidden="true">·</span>
+              <span>{{ videoDuration }}</span>
+            </template>
+          </div>
+          <div class="tv-actions">
             <v-btn
               v-if="selectedVideo.minute > 0 || selectedVideo.second > 0"
               class="skip-button"
@@ -40,82 +50,114 @@
               <v-icon left>mdi-skip-forward</v-icon>
               Skip to {{ formatTime(selectedVideo.minute, selectedVideo.second) }}
             </v-btn>
+            <v-btn
+              class="fullscreen-button"
+              color="#822433"
+              variant="outlined"
+              @click="goFullscreen"
+            >
+              <v-icon left>mdi-fullscreen</v-icon>
+              Schermo intero
+            </v-btn>
           </div>
         </div>
       </div>
-      <div class="video-list-sidebar">
-        <h3 class="sidebar-title">All Videos</h3>
-        <div class="video-list-scroll">
-          <div
-            v-for="(video, index) in tvVideos"
-            :key="index"
-            class="video-list-item"
-            :class="{ active: selectedVideo && selectedVideo.path === video.path }"
-            @click="selectVideo(video)"
+
+      <div class="tv-list-label">Tutti i servizi</div>
+      <div class="tv-strip">
+        <button
+          v-for="video in tvVideos"
+          :key="video.name"
+          class="tv-card"
+          :class="{ active: selectedVideo && selectedVideo.path === video.path }"
+          type="button"
+          @click="selectVideo(video)"
+        >
+          <img
+            :alt="`${video.source} preview`"
+            class="tv-card-thumb"
+            decoding="async"
+            height="126"
+            loading="lazy"
+            :src="video.thumb"
+            width="224"
+            @error="handleImageError"
           >
+          <span class="tv-card-body">
+            <span class="tv-card-source">{{ video.source }}</span>
+            <span class="tv-card-date">{{ video.date }}</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section class="news">
+    <div class="news-inner">
+      <div v-for="group in yearGroups" :key="group.year" class="year-section">
+        <div class="year-head">
+          <h2 class="year-title">{{ group.year }}</h2>
+          <div class="year-count">{{ group.count }} {{ group.count === 1 ? 'articolo' : 'articoli' }}</div>
+        </div>
+
+        <a
+          v-if="group.featured"
+          class="feature"
+          :href="group.featured.link"
+          rel="noopener"
+          target="_blank"
+        >
+          <div class="feature-media">
+            <span class="news-fallback">{{ group.featured.source }}</span>
             <img
-              :alt="`${video.source} preview`"
-              class="video-list-thumb"
+              :alt="`${group.featured.source} preview`"
+              class="news-img"
               decoding="async"
-              height="56"
-              loading="lazy"
-              :src="video.thumb"
-              width="100"
+              :src="group.featured.preview"
               @error="handleImageError"
             >
-            <div class="video-list-item-content">
-              <div class="video-list-source">{{ video.source }}</div>
-              <div class="video-list-date">{{ video.date }}</div>
-              <div class="video-list-event">{{ video.event }}</div>
-            </div>
-            <v-icon class="video-list-icon">mdi-play-circle</v-icon>
           </div>
+          <div class="feature-body">
+            <div class="news-source">{{ group.featured.source }} · {{ group.featured.date }}</div>
+            <h3 v-if="group.featured.title" class="feature-title">{{ group.featured.title }}</h3>
+            <div class="news-cta">
+              Leggi l'articolo
+              <v-icon size="18">mdi-open-in-new</v-icon>
+            </div>
+          </div>
+        </a>
+
+        <div class="news-grid">
+          <a
+            v-for="(article, index) in group.items"
+            :key="index"
+            class="news-card"
+            :href="article.link"
+            rel="noopener"
+            target="_blank"
+          >
+            <div class="news-media">
+              <span class="news-fallback">{{ article.source }}</span>
+              <img
+                :alt="`${article.source} preview`"
+                class="news-img"
+                decoding="async"
+                loading="lazy"
+                :src="article.preview"
+                @error="handleImageError"
+              >
+            </div>
+            <div class="news-card-body">
+              <div class="news-source">{{ article.source }}</div>
+              <div class="news-date">{{ article.date }}</div>
+              <v-icon class="news-icon" size="18">mdi-open-in-new</v-icon>
+            </div>
+          </a>
         </div>
       </div>
     </div>
-  </v-container>
-
-  <v-container>
-    <div style="margin-top: 4rem; margin-bottom: 4rem;">
-      <div v-for="year in sortedYears" :key="year" class="year-section">
-        <h2 class="year-title">{{ year }}</h2>
-        <v-row justify="center" style="max-width: 1400px; margin: 0 auto;">
-          <v-col
-            v-for="(article, index) in articlesByYear[year]"
-            :key="index"
-            cols="12"
-            md="4"
-            sm="6"
-          >
-            <v-card
-              class="press-card"
-              elevation="3"
-              :href="article.link"
-              target="_blank"
-            >
-              <div class="press-card-layout">
-                <div class="press-preview">
-                  <img
-                    :alt="`${article.source} preview`"
-                    class="press-preview-img"
-                    decoding="async"
-                    loading="lazy"
-                    :src="article.preview"
-                    @error="handleImageError"
-                  >
-                </div>
-                <v-card-text class="press-card-content">
-                  <div class="press-date">{{ article.date }}</div>
-                  <div class="press-source">{{ article.source }}</div>
-                  <v-icon class="press-icon">mdi-open-in-new</v-icon>
-                </v-card-text>
-              </div>
-            </v-card>
-          </v-col>
-        </v-row>
-      </div>
-    </div>
-  </v-container>
+  </section>
 </template>
 
 <script setup>
@@ -141,7 +183,9 @@
     twitterImage: 'https://spqr.diag.uniroma1.it/assets/home/cover.jpg',
   })
 
-  // TV Videos from CSV
+  const assetBase = `${import.meta.env.BASE_URL}assets/press/`
+
+  // TV Videos
   const tvVideos = ref([])
 
   // Video player reference
@@ -150,10 +194,28 @@
   // Selected video state
   const selectedVideo = ref(null)
 
+  // Duration of the selected video, formatted m:ss
+  const videoDuration = ref('')
+
+  function parseDate (str) {
+    // DD/MM/YYYY -> Date
+    return new Date(str.split('/').reverse().join('-'))
+  }
+
+  const monthFormatter = new Intl.DateTimeFormat('it-IT', { month: 'long', year: 'numeric' })
+
+  const tvRange = computed(() => {
+    if (tvVideos.value.length === 0) return ''
+    // List is sorted newest first
+    const newest = parseDate(tvVideos.value[0].date)
+    const oldest = parseDate(tvVideos.value.at(-1).date)
+    return `da ${monthFormatter.format(oldest)} a ${monthFormatter.format(newest)}`
+  })
+
   // Load TV videos from JSON
   async function loadTVVideos () {
     try {
-      const response = await fetch(import.meta.env.BASE_URL + 'assets/press/tv.json')
+      const response = await fetch(assetBase + 'tv.json')
       const data = await response.json()
 
       const videos = data.map(video => ({
@@ -163,16 +225,13 @@
         name: video.name,
         minute: video.minute || 0,
         second: video.second || 0,
-        path: `${import.meta.env.BASE_URL}assets/press/${video.name}.mp4`,
-        thumb: `${import.meta.env.BASE_URL}assets/press/thumbs/${video.name}.jpg`,
+        path: `${assetBase}${video.name}.mp4`,
+        thumb: `${assetBase}thumbs/${video.name}.jpg`,
+        poster: `${assetBase}posters/${video.name}.jpg`,
       }))
 
       // Sort by date (newest first)
-      tvVideos.value = videos.sort((a, b) => {
-        const dateA = new Date(a.date.split('/').reverse().join('-'))
-        const dateB = new Date(b.date.split('/').reverse().join('-'))
-        return dateB - dateA
-      })
+      tvVideos.value = videos.sort((a, b) => parseDate(b.date) - parseDate(a.date))
 
       // Check if there's a video query parameter
       const videoName = route.query.video
@@ -201,6 +260,7 @@
 
   // Select a video
   function selectVideo (video) {
+    videoDuration.value = ''
     selectedVideo.value = video
   }
 
@@ -213,6 +273,13 @@
     }
   }
 
+  function goFullscreen () {
+    const el = videoPlayer.value
+    if (el && el.requestFullscreen) {
+      el.requestFullscreen()
+    }
+  }
+
   // Format time for display
   function formatTime (minute, second) {
     const mm = String(minute).padStart(2, '0')
@@ -220,27 +287,38 @@
     return `${mm}:${ss}`
   }
 
-  // Handle video load
+  // Read the duration once the metadata is available
   function handleVideoLoad () {
-    // Optional: Add any logic when video loads
+    const d = videoPlayer.value?.duration
+    if (Number.isFinite(d)) {
+      const total = Math.round(d)
+      videoDuration.value = `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
+    }
   }
 
   const pressArticles = ref([])
 
-  const articlesByYear = computed(() => {
+  // Articles grouped by year, newest year first. The newest year opens with a
+  // featured article (the first one that has a local image).
+  const yearGroups = computed(() => {
     const grouped = {}
     for (const article of pressArticles.value) {
-      const year = article.year
-      if (!grouped[year]) {
-        grouped[year] = []
+      if (!grouped[article.year]) {
+        grouped[article.year] = []
       }
-      grouped[year].push(article)
+      grouped[article.year].push(article)
     }
-    return grouped
-  })
-
-  const sortedYears = computed(() => {
-    return Object.keys(articlesByYear.value).sort((a, b) => b - a)
+    const years = Object.keys(grouped).sort((a, b) => b - a)
+    return years.map((year, index) => {
+      const all = grouped[year]
+      const featured = index === 0 ? (all.find(a => a.hasImage) || null) : null
+      return {
+        year,
+        count: all.length,
+        featured,
+        items: featured ? all.filter(a => a !== featured) : all,
+      }
+    })
   })
 
   function handleImageError (event) {
@@ -249,26 +327,22 @@
 
   async function loadPressData () {
     try {
-      const response = await fetch(import.meta.env.BASE_URL + 'assets/press/press.json')
+      const response = await fetch(assetBase + 'press.json')
       const data = await response.json()
 
-      const articles = data.map(article => {
-        const dateStr = article.date
+      pressArticles.value = data.map(article => ({
+        date: article.date,
+        source: article.source,
+        link: article.link,
+        title: article.title || '',
         // Extract year from date format DD/MM/YYYY
-        const year = dateStr.split('/')[2]
-        return {
-          date: dateStr,
-          source: article.source,
-          link: article.link,
-          year: year,
-          // Local lightweight thumbnail; fall back to a live screenshot when missing
-          preview: article.image
-            ? `${import.meta.env.BASE_URL}assets/press/${article.image}`
-            : `https://api.microlink.io/?url=${encodeURIComponent(article.link)}&screenshot=true&meta=false&embed=screenshot.url`,
-        }
-      })
-
-      pressArticles.value = articles
+        year: article.date.split('/')[2],
+        hasImage: !!article.image,
+        // Local lightweight thumbnail; fall back to a live screenshot when missing
+        preview: article.image
+          ? `${assetBase}${article.image}`
+          : `https://api.microlink.io/?url=${encodeURIComponent(article.link)}&screenshot=true&meta=false&embed=screenshot.url`,
+      }))
     } catch (error) {
       console.error('Error loading press data:', error)
     }
@@ -281,336 +355,430 @@
 </script>
 
 <style scoped>
-.year-section {
-    margin-bottom: 4rem;
+/* ---------- TV stage ---------- */
+.tv-stage {
+    background: #161a24;
+    color: #fff;
+    padding: 72px 32px 64px;
 }
 
-.year-title {
-    text-align: center;
-    font-size: 2.5rem;
-    font-weight: 600;
-    color: #822433;
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 3px solid #822433;
-    max-width: 300px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.press-card {
-    height: 120px;
+.tv-inner {
+    max-width: 1200px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    transition: all 0.3s ease;
-    text-decoration: none;
-    border-left: 3px solid #822433;
-    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-    position: relative;
-    overflow: hidden;
+    gap: 40px;
 }
 
-.press-card-layout {
+.tv-head {
     display: flex;
-    align-items: center;
-    height: 100%;
-    position: relative;
-}
-
-.press-preview {
-    width: 120px;
-    height: 100%;
-    flex-shrink: 0;
-    overflow: hidden;
-    background: #f0f0f0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.press-preview-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0.8;
-    transition: opacity 0.3s ease;
-}
-
-.press-card:hover .press-preview-img {
-    opacity: 1;
-}
-
-.press-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 120px;
-    width: calc(100% - 120px);
-    height: 100%;
-    background: linear-gradient(135deg, rgba(130, 36, 51, 0.05) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: 0;
-}
-
-.press-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 12px #202f5e44 !important;
-    border-left-width: 4px;
-}
-
-.press-card-content {
-    position: relative;
-    z-index: 1;
-    padding: 12px 16px !important;
-    flex: 1;
-}
-
-.press-date {
-    font-size: 0.75rem;
-    color: #666;
-    margin-bottom: 0.3rem;
-    font-weight: 500;
-}
-
-.press-source {
-    font-size: 1rem;
-    font-weight: 700;
-    color: #822433;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    margin-bottom: 0.3rem;
-}
-
-.press-icon {
-    position: absolute;
-    bottom: 8px;
-    right: 8px;
-    color: #822433;
-    opacity: 0.6;
-    transition: all 0.3s ease;
-    font-size: 18px;
-}
-
-.press-card:hover .press-icon {
-    opacity: 1;
-    transform: translate(3px, -3px);
-}
-
-/* Video Player Section Styles */
-.video-section {
-    margin-top: 3rem;
-    margin-bottom: 3rem;
-    max-width: 1400px;
-}
-
-.section-title {
-    text-align: center;
-    font-size: 2.5rem;
-    font-weight: 600;
-    color: #822433;
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 3px solid #822433;
-    max-width: 400px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.video-player-container {
-    display: flex;
-    gap: 1.5rem;
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.video-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.video-player {
-    width: 100%;
-    border-radius: 8px;
-    background: #000;
-    max-height: 500px;
-}
-
-.video-info {
-    padding: 0.5rem 0;
-}
-
-.video-info-header {
-    display: flex;
+    align-items: flex-end;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 1rem;
+    gap: 24px;
+    flex-wrap: wrap;
 }
 
-.video-title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #822433;
-    margin-bottom: 0.25rem;
+.tv-eyebrow {
+    font-size: 13px;
+    letter-spacing: 3px;
     text-transform: uppercase;
+    color: #d98a99;
+    font-weight: 600;
 }
 
-.video-date {
-    font-size: 0.95rem;
-    color: #666;
-    margin: 0 0 0.25rem 0;
+.tv-title {
+    margin: 8px 0 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 64px;
+    line-height: 1;
 }
 
-.video-event {
-    font-size: 0.9rem;
-    color: #555;
-    font-style: italic;
-    margin: 0;
+.tv-count {
+    font-size: 15px;
+    color: #c3c8d2;
 }
 
-.skip-button {
-    white-space: nowrap;
-    flex-shrink: 0;
+.tv-main {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    align-items: stretch;
 }
 
-.video-list-sidebar {
-    width: 320px;
-    flex-shrink: 0;
+.tv-player {
+    flex: 2 1 640px;
+    min-width: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.tv-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    object-fit: contain;
+}
+
+.tv-info {
+    flex: 1 1 280px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
+    gap: 18px;
+    justify-content: center;
 }
 
-.sidebar-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #822433;
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid #822433;
+.tv-badge {
+    align-self: flex-start;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: 1px solid #d98a99;
+    color: #f0b3be;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-weight: 600;
 }
 
-.video-list-scroll {
-    overflow-y: auto;
-    max-height: 500px;
-    padding-right: 0.5rem;
+.tv-name {
+    margin: 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 48px;
+    line-height: 1.05;
+    font-weight: 600;
 }
 
-.video-list-scroll::-webkit-scrollbar {
-    width: 6px;
+.tv-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 15px;
+    color: #c3c8d2;
 }
 
-.video-list-scroll::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 3px;
+.tv-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
 }
 
-.video-list-scroll::-webkit-scrollbar-thumb {
+.fullscreen-button {
+    color: #f0b3be !important;
+    border-color: #d98a99 !important;
+}
+
+.tv-list-label {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #aab0bc;
+    font-weight: 600;
+    margin-bottom: -26px;
+}
+
+.tv-strip {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 4px 4px 12px;
+}
+
+.tv-strip::-webkit-scrollbar {
+    height: 6px;
+}
+
+.tv-strip::-webkit-scrollbar-thumb {
     background: #822433;
     border-radius: 3px;
 }
 
-.video-list-scroll::-webkit-scrollbar-thumb:hover {
-    background: #6a1d2a;
+.tv-card {
+    flex: 0 0 232px;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #222735;
+    transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.video-list-item {
+.tv-card:hover {
+    background: #2b3142;
+    transform: translateY(-2px);
+}
+
+.tv-card:focus-visible {
+    outline: 2px solid #f0b3be;
+    outline-offset: 2px;
+}
+
+.tv-card.active {
+    outline: 2px solid #d98a99;
+}
+
+.tv-card-thumb {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #2b3142;
+}
+
+.tv-card-body {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px 12px;
+    gap: 2px;
+}
+
+.tv-card-source {
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.tv-card-date {
+    font-size: 12.5px;
+    color: #aab0bc;
+}
+
+/* ---------- News ---------- */
+.news {
+    padding: 88px 32px 96px;
+}
+
+.news-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 80px;
+}
+
+.year-section {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+}
+
+.year-head {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.year-title {
+    margin: 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 120px;
+    line-height: 0.9;
+    color: #822433;
+}
+
+.year-count {
+    font-size: 16px;
+    color: #4a505d;
+}
+
+.news-source {
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #822433;
+    font-weight: 700;
+}
+
+.news-date {
+    font-size: 14px;
+    color: #4a505d;
+    margin-top: 6px;
+}
+
+/* Media boxes: the source name shows through when the image is missing */
+.news-media,
+.feature-media {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #822433 0%, #202f5e 100%);
+}
+
+.news-media {
+    aspect-ratio: 16 / 10;
+}
+
+.news-fallback {
+    position: absolute;
+    inset: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0.75rem;
-    margin-bottom: 0.5rem;
-    border-radius: 8px;
-    background: #f8f9fa;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    border-left: 3px solid transparent;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
 }
 
-.video-list-item:hover {
-    background: #e9ecef;
-    border-left-color: #822433;
-    transform: translateX(3px);
-}
-
-.video-list-item.active {
-    background: linear-gradient(135deg, rgba(130, 36, 51, 0.1) 0%, rgba(130, 36, 51, 0.05) 100%);
-    border-left-color: #822433;
-    border-left-width: 4px;
-}
-
-.video-list-thumb {
-    width: 100px;
-    height: 56px;
-    flex-shrink: 0;
+.news-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
-    border-radius: 4px;
-    background: #d9dbde;
-    margin-right: 0.75rem;
+    display: block;
 }
 
-.video-list-item-content {
-    flex: 1;
+.feature {
+    display: flex;
+    flex-wrap: wrap;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 28px rgba(32, 47, 94, 0.12);
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 
-.video-list-source {
-    font-size: 0.95rem;
-    font-weight: 700;
+.feature:hover {
+    box-shadow: 0 14px 36px rgba(32, 47, 94, 0.2);
+    transform: translateY(-2px);
+}
+
+.feature-media {
+    flex: 1.3 1 480px;
+    min-width: 0;
+    min-height: 340px;
+}
+
+.feature-body {
+    flex: 1 1 360px;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+}
+
+.feature-title {
+    margin: 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px;
+    line-height: 1.1;
+    font-weight: 600;
+    color: #1d2230;
+}
+
+.news-cta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
     color: #822433;
-    margin-bottom: 0.2rem;
-    text-transform: uppercase;
+    font-weight: 600;
 }
 
-.video-list-date {
-    font-size: 0.8rem;
-    color: #666;
-    margin-bottom: 0.15rem;
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
 }
 
-.video-list-event {
-    font-size: 0.75rem;
-    color: #888;
-    font-style: italic;
+.news-card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(32, 47, 94, 0.09);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.video-list-icon {
+.news-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(32, 47, 94, 0.18);
+}
+
+.news-card-body {
+    position: relative;
+    padding: 18px 20px 22px;
+}
+
+.news-icon {
+    position: absolute;
+    top: 18px;
+    right: 18px;
     color: #822433;
     opacity: 0.6;
-    transition: opacity 0.3s ease;
+    transition: all 0.3s ease;
 }
 
-.video-list-item:hover .video-list-icon,
-.video-list-item.active .video-list-icon {
+.news-card:hover .news-icon {
     opacity: 1;
+    transform: translate(3px, -3px);
 }
 
-/* Responsive Design */
+/* ---------- Responsive ---------- */
 @media (max-width: 960px) {
-    .video-player-container {
-        flex-direction: column;
+    .tv-stage {
+        padding: 48px 20px 48px;
     }
 
-    .video-list-sidebar {
-        width: 100%;
+    .tv-title {
+        font-size: 48px;
     }
 
-    .video-list-scroll {
-        max-height: 300px;
+    .tv-name {
+        font-size: 38px;
+    }
+
+    .tv-player {
+        flex-basis: 100%;
+    }
+
+    .news {
+        padding: 56px 20px 64px;
+    }
+
+    .year-title {
+        font-size: 84px;
+    }
+
+    .feature-body {
+        padding: 28px;
+    }
+
+    .feature-title {
+        font-size: 32px;
     }
 }
 
 @media (max-width: 600px) {
-    .video-info-header {
-        flex-direction: column;
-        align-items: stretch;
+    .tv-card {
+        flex-basis: 200px;
     }
 
-    .skip-button {
-        width: 100%;
-        margin-top: 0.75rem;
+    .year-title {
+        font-size: 64px;
+    }
+
+    .tv-actions .v-btn {
+        flex: 1 1 100%;
     }
 }
 </style>
