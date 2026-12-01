@@ -347,11 +347,11 @@
   </section>
 
   <!-- Sponsor & Partners Section -->
-  <section aria-label="Sponsors and Partners" class="sponsor-section">
+  <section aria-label="Supporters and Partners" class="sponsor-section">
     <v-container>
       <div>
         <h2 class="home-section-title">
-          Our Sponsors & Partners
+          Our Supporters & Partners
         </h2>
 
         <v-row align="center" class="sponsors-row" justify="center">

@@ -1,6 +1,6 @@
 <template>
   <div class="page-header">
-    <h1 class="page-title">Sponsors</h1>
+    <h1 class="page-title">Support</h1>
     <p class="page-subtitle">The partners supporting our research</p>
     <div class="roman-divider" />
   </div>
@@ -10,7 +10,7 @@
       <v-icon class="support-icon" size="42">mdi-email-heart-outline</v-icon>
       <h2 class="support-title">Want to support the team?</h2>
       <p class="support-text">
-        Sponsorships keep our robots on the pitch: write to this email and we will get back to
+        Your support keeps our robots on the pitch: write to this email and we will get back to
         you with the plan that fits your goals best.
       </p>
       <a class="support-email" href="mailto:spqr@diag.uniroma1.it">
@@ -48,7 +48,7 @@
   <v-container class="stats-section">
     <div class="section-heading">
       <p class="eyebrow">Instagram stats</p>
-      <h2 class="section-title">Performance snapshot for sponsors</h2>
+      <h2 class="section-title">Performance snapshot for supporters</h2>
       <p class="section-subtitle">
         Instagram insights for the last 30 days, showing how far the content travels beyond
         our own audience.
@@ -74,7 +74,7 @@
 
   <!-- <v-container class="py-8 content-wrapper">
     <div class="plans-heading">
-      <p class="eyebrow plans-eyebrow">Sponsorship plans</p>
+      <p class="eyebrow plans-eyebrow">Support plans</p>
       <h2 class="plans-title">Pick the coverage that fits your goals</h2>
       <p class="plans-subtitle">
         Instagram presence plus branding on the robot jersey and team t-shirts, scaled from competition-only to year-round visibility.
@@ -115,29 +115,29 @@
 
   // SEO Configuration
   useSeo({
-    title: 'Sponsors - SPQR Team | Partners and Support',
-    description: 'SPQR Team sponsors and partners supporting our RoboCup research and robotics development at Sapienza University of Rome.',
+    title: 'Support - SPQR Team | Partners and Supporters',
+    description: 'SPQR Team supporters and partners backing our RoboCup research and robotics development at Sapienza University of Rome.',
     path: '/sponsors/',
     canonical: 'https://spqr.diag.uniroma1.it/sponsors/',
-    ogTitle: 'Sponsors - SPQR Team',
-    ogDescription: 'Our sponsors and partners supporting robotics research.',
+    ogTitle: 'Support - SPQR Team',
+    ogDescription: 'Our supporters and partners backing robotics research.',
     ogUrl: 'https://spqr.diag.uniroma1.it/sponsors/',
     ogImage: 'https://spqr.diag.uniroma1.it/assets/home/cover.jpg',
-    twitterTitle: 'Sponsors - SPQR Team',
-    twitterDescription: 'Our sponsors and partners supporting robotics research.',
+    twitterTitle: 'Support - SPQR Team',
+    twitterDescription: 'Our supporters and partners backing robotics research.',
     twitterUrl: 'https://spqr.diag.uniroma1.it/sponsors/',
     twitterImage: 'https://spqr.diag.uniroma1.it/assets/home/cover.jpg',
   })
 
   const carouselItems = [
-    { src: '/assets/sponsor/images/sponsor_1.webp', alt: 'Sponsor 1' },
-    { src: '/assets/sponsor/images/sponsor_2.webp', alt: 'Sponsor 2' },
-    { src: '/assets/sponsor/images/sponsor_3.webp', alt: 'Sponsor 3' },
-    { src: '/assets/sponsor/images/sponsor_4.webp', alt: 'Sponsor 4' },
-    { src: '/assets/sponsor/images/sponsor_5.webp', alt: 'Sponsor 5' },
-    { src: '/assets/sponsor/images/sponsor_6.webp', alt: 'Sponsor 6' },
-    { src: '/assets/sponsor/images/sponsor_7.webp', alt: 'Sponsor 7' },
-    { src: '/assets/sponsor/images/sponsor_8.webp', alt: 'Sponsor 8' },
+    { src: '/assets/sponsor/images/sponsor_1.webp', alt: 'Supporter 1' },
+    { src: '/assets/sponsor/images/sponsor_2.webp', alt: 'Supporter 2' },
+    { src: '/assets/sponsor/images/sponsor_3.webp', alt: 'Supporter 3' },
+    { src: '/assets/sponsor/images/sponsor_4.webp', alt: 'Supporter 4' },
+    { src: '/assets/sponsor/images/sponsor_5.webp', alt: 'Supporter 5' },
+    { src: '/assets/sponsor/images/sponsor_6.webp', alt: 'Supporter 6' },
+    { src: '/assets/sponsor/images/sponsor_7.webp', alt: 'Supporter 7' },
+    { src: '/assets/sponsor/images/sponsor_8.webp', alt: 'Supporter 8' },
   ]
 
   const statsCards = [

@@ -11,7 +11,7 @@
     <section aria-label="Get in touch" class="contact-section">
       <h2 class="section-title">Get in touch</h2>
       <p class="section-lead">
-        Write to us about joining the team, collaborating on research, sponsoring the robots
+        Write to us about joining the team, collaborating on research, supporting the robots
         or simply coming to see them play.
       </p>
 
