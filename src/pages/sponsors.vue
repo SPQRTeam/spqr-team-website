@@ -50,7 +50,7 @@
       <p class="eyebrow">Instagram stats</p>
       <h2 class="section-title">Performance snapshot for supporters</h2>
       <p class="section-subtitle">
-        Instagram insights for the last 30 days, showing how far the content travels beyond
+        Our 2026 on Instagram: how far our posts, reels and stories travelled beyond
         our own audience.
       </p>
     </div>
@@ -141,12 +141,12 @@
   ]
 
   const statsCards = [
-    { title: 'Views', value: '269,778', hint: '87.3% from non-followers' },
+    { title: 'Views', value: '545,104', hint: 'Across posts, reels and stories' },
+    { title: 'Top post', value: '83,874', hint: 'Views on a single post, RoboCup 2026 wrap-up' },
     { title: 'Top reel', value: '75,700', hint: 'Views on a single reel, 26 Aug' },
-    { title: 'Content interactions', value: '5,793', hint: 'Reels 44.3%, posts 38.6%' },
-    { title: 'Accounts engaged', value: '2,124', hint: 'Unique accounts' },
-    { title: 'Profile visits', value: '3,781', hint: '62 taps on the external link' },
-    { title: 'Followers', value: '1,803', hint: 'Total' },
+    { title: 'Content interactions', value: '9,135', hint: 'Likes, comments, shares and saves' },
+    { title: 'Shares', value: '1,720', hint: 'Times our content was shared' },
+    { title: 'Followers', value: '1,897', hint: 'Total' },
   ]
 
 </script>
